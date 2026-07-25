@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RT CHECKER by HWTECH — スタート反応時間解析</title>
+
+<!-- ホーム画面アイコン・追加時の表示設定 -->
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<meta name="apple-mobile-web-app-title" content="RT CHECKER">
+<meta name="theme-color" content="#0A0D10">
+<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<style>
+  :root{
+    --bg-void:#0A0D10;
+    --panel:#12171B;
+    --panel-2:#171D22;
+    --line:#232B31;
+    --text:#E7EDF0;
+    --text-dim:#7C8A90;
+    --led-amber:#FFB020;
+    --led-amber-dim:#5A3E14;
+    --wave-teal:#37D6C4;
+    --mark-signal:#FF5D5D;
+    --mark-react:#6FE3FF;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;padding:0;background:var(--bg-void);color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Hiragino Sans","Noto Sans JP",sans-serif;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .mono{
+    font-family:ui-monospace,"SFMono-Regular","Roboto Mono","Noto Sans Mono",Menlo,Consolas,monospace;
+  }
+  .wrap{max-width:640px;margin:0 auto;padding:14px 14px 40px;}
+
+  header{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px;padding:2px 2px 10px;border-bottom:1px solid var(--line);}
+  header .brand{font-weight:700;font-size:15px;letter-spacing:0.12em;color:var(--led-amber);}
+  header .sub{font-size:11px;color:var(--text-dim);letter-spacing:0.02em;}
+
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin-bottom:12px;}
+  .panel-title{font-size:11px;color:var(--text-dim);letter-spacing:0.08em;margin:0 0 8px;text-transform:uppercase;}
+
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+  .row + .row{margin-top:8px;}
+
+  button{
+    font:inherit;border:1px solid var(--line);background:var(--panel-2);color:var(--text);
+    border-radius:8px;padding:10px 14px;cursor:pointer;user-select:none;
+  }
+  button:active{background:#1e262c;}
+  button:disabled{opacity:0.35;cursor:not-allowed;}
+  button.primary{border-color:var(--led-amber);color:var(--led-amber);}
+  button.wide{flex:1;}
+  button.step{font-size:18px;padding:12px 16px;touch-action:none;-webkit-user-select:none;user-select:none;}
+  input[type="file"]{color:var(--text);font-size:13px;flex:1;min-width:0;}
+  select, input[type="number"]{
+    font:inherit;background:var(--panel-2);color:var(--text);border:1px solid var(--line);
+    border-radius:8px;padding:9px 8px;
+  }
+  label{font-size:12px;color:var(--text-dim);}
+
+  video{width:100%;border-radius:8px;background:#000;display:block;max-height:46vh;}
+
+  .videoStage{position:relative;}
+  .overlayControls{
+    position:absolute;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:4px;
+    pointer-events:none; /* コンテナ自体はタップを透過、ボタンだけ反応 */
+    transition:top 0.15s, left 0.15s, right 0.15s, bottom 0.15s;
+  }
+  .ovFrameRow{display:flex;gap:5px;pointer-events:none;}
+  .ovBtn{
+    pointer-events:auto;
+    width:27px;height:27px;border-radius:50%;
+    background:rgba(18,23,27,0.42);
+    -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+    border:1px solid rgba(255,255,255,0.22);
+    color:var(--led-amber);
+    font-size:10px;font-weight:600;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    line-height:1;gap:1px;
+    box-shadow:0 1px 3px rgba(0,0,0,0.35);
+    opacity:0.6;
+    touch-action:none;-webkit-user-select:none;user-select:none;
+  }
+  .ovBtn .ovSub{font-size:5px;font-weight:500;color:rgba(231,237,240,0.85);letter-spacing:0.02em;}
+  .ovBtn:active{opacity:0.95;background:rgba(255,176,32,0.30);}
+  .ovBtn:disabled{opacity:0.25;}
+
+  .ovMarkBtn{
+    pointer-events:auto;
+    padding:5px 9px;border-radius:11px;
+    background:rgba(111,227,255,0.20);
+    -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+    border:1px solid rgba(111,227,255,0.45);
+    color:var(--mark-react);
+    font-size:7px;font-weight:600;white-space:nowrap;
+    box-shadow:0 1px 3px rgba(0,0,0,0.35);
+    opacity:0.72;
+    touch-action:none;-webkit-user-select:none;user-select:none;
+  }
+  .ovMarkBtn:active{opacity:1;background:rgba(111,227,255,0.40);}
+  .ovMarkBtn:disabled{opacity:0.22;}
+
+  .readout{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;}
+  .readout .time{font-size:26px;font-weight:600;letter-spacing:0.01em;}
+  .readout .frame{font-size:13px;color:var(--text-dim);}
+
+  .status{font-size:12px;color:var(--text-dim);min-height:16px;}
+  .status.err{color:var(--mark-signal);}
+  .status.ok{color:var(--wave-teal);}
+
+  #waveWrap{position:relative;touch-action:none;}
+  #waveCanvas{width:100%;height:110px;display:block;border-radius:8px;background:#0C1114;border:1px solid var(--line);}
+  .waveHint{font-size:11px;color:var(--text-dim);margin-top:6px;}
+  .zoomRow{margin-top:8px;}
+  .zoomRow input[type=range]{flex:1;}
+
+  .marksGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+  .markCard{background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:9px 10px;}
+  .markCard .lbl{font-size:11px;letter-spacing:0.04em;}
+  .markCard.signal .lbl{color:var(--mark-signal);}
+  .markCard.react .lbl{color:var(--mark-react);}
+  .markCard .val{font-size:15px;margin-top:4px;color:var(--text-dim);}
+  .markCard .val.set{color:var(--text);}
+
+  .resultPanel{
+    text-align:center;padding:18px 12px 16px;background:radial-gradient(ellipse at 50% -10%, #201607 0%, var(--panel) 60%);
+  }
+  .resultPanel .label{font-size:11px;letter-spacing:0.15em;color:var(--text-dim);text-transform:uppercase;}
+  .resultPanel .value{font-size:46px;font-weight:700;color:var(--led-amber);letter-spacing:0.01em;margin:2px 0 4px;}
+  .resultPanel .value.dim{color:var(--led-amber-dim);}
+  .resultPanel .detail{font-size:12px;color:var(--text-dim);}
+  .resultPanel .detail .bad{color:var(--mark-signal);}
+
+  footer{font-size:11px;color:var(--text-dim);line-height:1.6;padding-top:6px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">RT CHECKER <span style="color:var(--text-dim);font-weight:400;">by HWTECH</span></div>
+    <div class="sub">号令 → 離台 フレーム解析</div>
+  </header>
+
+  <div class="panel">
+    <p class="panel-title">1. 動画を読み込む</p>
+    <div class="row">
+      <input id="fileInput" type="file" accept="video/*">
+    </div>
+    <div class="row" style="margin-top:10px;">
+      <label for="fpsSelect">録画フレームレート</label>
+      <select id="fpsSelect">
+        <option value="240">240 fps</option>
+        <option value="120" selected>120 fps</option>
+        <option value="60">60 fps</option>
+        <option value="50">50 fps</option>
+        <option value="30">30 fps</option>
+        <option value="custom">カスタム…</option>
+      </select>
+      <input id="fpsCustom" type="number" inputmode="decimal" placeholder="fps" style="width:70px;display:none;">
+    </div>
+    <p id="fpsAutoNote" class="waveHint" style="margin-top:4px;"></p>
+    <p id="status" class="status">動画ファイルを選択してください。</p>
+  </div>
+
+  <div class="panel resultPanel">
+    <div class="label">Reaction Time</div>
+    <div id="resultValue" class="value dim mono">— . — — —</div>
+    <div id="resultDetail" class="detail mono">号令と離台の両方をマークしてください</div>
+  </div>
+
+  <div class="panel">
+    <p class="panel-title">2. プレビュー / フレーム送り</p>
+    <div class="videoStage" id="videoStage">
+      <video id="video" playsinline></video>
+      <div class="overlayControls" id="overlayControls">
+        <div class="ovFrameRow">
+          <button id="ovBack" class="ovBtn" disabled aria-label="1フレーム戻る">◀<span class="ovSub">1F</span></button>
+          <button id="ovFwd" class="ovBtn" disabled aria-label="1フレーム進む">▶<span class="ovSub">1F</span></button>
+        </div>
+        <button id="ovMarkFlight" class="ovMarkBtn" disabled>離台をマーク</button>
+      </div>
+    </div>
+    <div class="row" style="margin-top:8px;">
+      <label for="ovPosV" style="white-space:nowrap;">オーバーレイ位置(上下)</label>
+      <select id="ovPosV">
+        <option value="top">上部</option>
+        <option value="middle">中央</option>
+        <option value="bottom" selected>下部</option>
+      </select>
+      <label for="ovPosH" style="white-space:nowrap;">(左右)</label>
+      <select id="ovPosH">
+        <option value="left" selected>左</option>
+        <option value="center">中央</option>
+        <option value="right">右</option>
+      </select>
+    </div>
+    <p class="waveHint">動画のタップで再生/一時停止（フレーム送り・離台マークのボタン部分を除く）。</p>
+    <div class="readout">
+      <span id="timeDisplay" class="time mono">00:00.000</span>
+      <span id="frameDisplay" class="frame mono">F: —</span>
+    </div>
+    <div class="row" style="margin-top:10px;">
+      <button id="btnBack" class="step" disabled>◀ 1F</button>
+      <button id="btnPlay" class="step wide" disabled>再生</button>
+      <button id="btnFwd" class="step" disabled>1F ▶</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <p class="panel-title">3. 音声波形（号令を確認）</p>
+    <div id="waveWrap">
+      <canvas id="waveCanvas"></canvas>
+    </div>
+    <p class="waveHint">タップした位置に号令マークを設置します（再タップで移動）。ロック中はマークは動かず、再生位置の移動のみ行われます。ズームは常に現在位置を中心に表示されます。</p>
+    <div class="row zoomRow">
+      <label for="zoomRange" style="white-space:nowrap;">ズーム</label>
+      <input id="zoomRange" type="range" min="1" max="300" value="1" step="1">
+    </div>
+    <div class="row" style="margin-top:8px;">
+      <label style="display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px;">
+        <input type="checkbox" id="signalLock" style="width:16px;height:16px;">
+        号令マークをロック
+      </label>
+      <label style="display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px;">
+        <input type="checkbox" id="signalSnap" checked style="width:16px;height:16px;">
+        しきい値スナップ
+      </label>
+    </div>
+    <p id="snapNote" class="waveHint" style="margin-top:4px;">タップ位置の近くで最も大きい音を探し、その立ち上がり（振幅がピークの15%を下回る直前）に自動で合わせます。オフにすると、タップした位置そのままがマークされます。</p>
+  </div>
+
+  <div class="panel">
+    <p class="panel-title">4. マーク</p>
+    <div class="row">
+      <button id="btnMarkSignal" class="wide" disabled>号令をマーク</button>
+      <button id="btnMarkReact" class="wide" disabled>離台をマーク</button>
+    </div>
+    <div class="marksGrid">
+      <div class="markCard signal">
+        <div class="lbl">号令 (SIGNAL)</div>
+        <div id="signalVal" class="val mono">未設定</div>
+      </div>
+      <div class="markCard react">
+        <div class="lbl">離台 (FLIGHT)</div>
+        <div id="reactVal" class="val mono">未設定</div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px;">
+      <button id="btnClearMarks" class="wide">マークをクリア</button>
+    </div>
+    <div class="row" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line);">
+      <label for="callDistance" style="white-space:nowrap;">距離による音声補正</label>
+      <button id="distMinus" type="button" style="padding:9px 15px;">−1</button>
+      <input id="callDistance" type="number" inputmode="decimal" step="1" value="0" style="width:64px;text-align:center;">
+      <button id="distPlus" type="button" style="padding:9px 15px;">+1</button>
+      <span style="font-size:13px;color:var(--text-dim);">m</span>
+    </div>
+    <p id="distanceNote" class="waveHint" style="margin-top:6px;">「（号令発令場所からスタート台までの距離）－（号令発令場所からカメラまでの距離）」を入力してください。プラスならリアクションタイムから差し引き、マイナスなら加算して補正します（0なら補正なし）。カメラがスタート台の真横にある場合はこの値は0になり、補正不要です。</p>
+  </div>
+
+  <footer>
+    ・フレーム送りはブラウザの動画シーク精度に依存するため、動画コーデックによっては完全な1フレーム単位にならない場合があります。ズームした波形上での号令ピーク確認と組み合わせて使ってください。<br>
+    ・動画ファイルは端末内でのみ処理され、外部には送信されません。
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  const els = {
+    fileInput: document.getElementById('fileInput'),
+    fpsSelect: document.getElementById('fpsSelect'),
+    fpsCustom: document.getElementById('fpsCustom'),
+    fpsAutoNote: document.getElementById('fpsAutoNote'),
+    status: document.getElementById('status'),
+    video: document.getElementById('video'),
+    videoStage: document.getElementById('videoStage'),
+    overlayControls: document.getElementById('overlayControls'),
+    ovBack: document.getElementById('ovBack'),
+    ovFwd: document.getElementById('ovFwd'),
+    ovMarkFlight: document.getElementById('ovMarkFlight'),
+    ovPosV: document.getElementById('ovPosV'),
+    ovPosH: document.getElementById('ovPosH'),
+    timeDisplay: document.getElementById('timeDisplay'),
+    frameDisplay: document.getElementById('frameDisplay'),
+    btnBack: document.getElementById('btnBack'),
+    btnPlay: document.getElementById('btnPlay'),
+    btnFwd: document.getElementById('btnFwd'),
+    waveWrap: document.getElementById('waveWrap'),
+    waveCanvas: document.getElementById('waveCanvas'),
+    zoomRange: document.getElementById('zoomRange'),
+    signalLock: document.getElementById('signalLock'),
+    signalSnap: document.getElementById('signalSnap'),
+    btnMarkSignal: document.getElementById('btnMarkSignal'),
+    btnMarkReact: document.getElementById('btnMarkReact'),
+    signalVal: document.getElementById('signalVal'),
+    reactVal: document.getElementById('reactVal'),
+    btnClearMarks: document.getElementById('btnClearMarks'),
+    callDistance: document.getElementById('callDistance'),
+    distMinus: document.getElementById('distMinus'),
+    distPlus: document.getElementById('distPlus'),
+    distanceNote: document.getElementById('distanceNote'),
+    resultValue: document.getElementById('resultValue'),
+    resultDetail: document.getElementById('resultDetail'),
+  };
+
+  let objectUrl = null;
+  let channelData = null;   // Float32Array, mono
+  let sampleRate = 44100;
+  let duration = 0;
+  let fps = 120;
+
+  let marks = { signal: null, react: null }; // seconds
+  let viewStart = 0;      // seconds, left edge of visible waveform window
+  let windowSec = 0;      // seconds, visible width of waveform window
+  let waveDownX = null;   // タップ判定用: pointerdown時のclientX
+
+  function setStatus(msg, kind){
+    els.status.textContent = msg;
+    els.status.className = 'status' + (kind ? ' ' + kind : '');
+  }
+
+  function fmtTime(t){
+    if (!isFinite(t) || t < 0) t = 0;
+    const m = Math.floor(t / 60);
+    const s = t - m*60;
+    return String(m).padStart(2,'0') + ':' + s.toFixed(3).padStart(6,'0');
+  }
+
+  function frameOf(t){
+    return Math.round(t * fps);
+  }
+
+  function currentFps(){
+    if (els.fpsSelect.value === 'custom'){
+      const v = parseFloat(els.fpsCustom.value);
+      return (v && v > 0) ? v : 120;
+    }
+    return parseFloat(els.fpsSelect.value);
+  }
+
+  els.fpsSelect.addEventListener('change', () => {
+    els.fpsCustom.style.display = (els.fpsSelect.value === 'custom') ? 'inline-block' : 'none';
+    fps = currentFps();
+    els.fpsAutoNote.textContent = '';
+    updateReadout();
+    updateResult();
+  });
+  els.fpsCustom.addEventListener('input', () => {
+    fps = currentFps();
+    els.fpsAutoNote.textContent = '';
+    updateReadout();
+    updateResult();
+  });
+  fps = currentFps();
+
+  // ---------- 動画コンテナ(MP4/MOV)からフレームレートを自動検出 ----------
+  // moov > trak > mdia 内の hdlr(=vide) を持つトラックを探し、
+  // mdhd の timescale と stbl > stts のサンプル時間から fps を算出する。
+  // 対応形式: MP4 / MOV (ISOBMFF)。WebMなど非対応形式では null を返す。
+  function readBoxes(view, start, end){
+    const boxes = [];
+    let offset = start;
+    while (offset + 8 <= end){
+      let size = view.getUint32(offset);
+      const type = String.fromCharCode(
+        view.getUint8(offset+4), view.getUint8(offset+5),
+        view.getUint8(offset+6), view.getUint8(offset+7)
+      );
+      let headerSize = 8;
+      if (size === 1){
+        if (offset + 16 > end) break;
+        const hi = view.getUint32(offset+8);
+        const lo = view.getUint32(offset+12);
+        size = hi * 4294967296 + lo;
+        headerSize = 16;
+      } else if (size === 0){
+        size = end - offset;
+      }
+      if (size < headerSize || offset + size > end) break;
+      boxes.push({ type, start: offset, end: offset + size, payloadStart: offset + headerSize });
+      offset += size;
+    }
+    return boxes;
+  }
+  function findBox(boxes, type){
+    return boxes.find(b => b.type === type) || null;
+  }
+
+  function detectVideoFps(arrayBuffer){
+    const view = new DataView(arrayBuffer);
+    const top = readBoxes(view, 0, arrayBuffer.byteLength);
+    const moov = findBox(top, 'moov');
+    if (!moov) return null;
+    const moovChildren = readBoxes(view, moov.payloadStart, moov.end);
+    const traks = moovChildren.filter(b => b.type === 'trak');
+
+    for (const trak of traks){
+      const trakChildren = readBoxes(view, trak.payloadStart, trak.end);
+      const mdia = findBox(trakChildren, 'mdia');
+      if (!mdia) continue;
+      const mdiaChildren = readBoxes(view, mdia.payloadStart, mdia.end);
+
+      const hdlr = findBox(mdiaChildren, 'hdlr');
+      if (!hdlr) continue;
+      const handlerType = String.fromCharCode(
+        view.getUint8(hdlr.payloadStart+8), view.getUint8(hdlr.payloadStart+9),
+        view.getUint8(hdlr.payloadStart+10), view.getUint8(hdlr.payloadStart+11)
+      );
+      if (handlerType !== 'vide') continue; // 映像トラック以外はスキップ
+
+      const mdhd = findBox(mdiaChildren, 'mdhd');
+      if (!mdhd) continue;
+      const mdhdVersion = view.getUint8(mdhd.payloadStart);
+      const timescale = (mdhdVersion === 1)
+        ? view.getUint32(mdhd.payloadStart + 20)
+        : view.getUint32(mdhd.payloadStart + 12);
+      if (!timescale) continue;
+
+      const minf = findBox(mdiaChildren, 'minf');
+      if (!minf) continue;
+      const minfChildren = readBoxes(view, minf.payloadStart, minf.end);
+      const stbl = findBox(minfChildren, 'stbl');
+      if (!stbl) continue;
+      const stblChildren = readBoxes(view, stbl.payloadStart, stbl.end);
+      const stts = findBox(stblChildren, 'stts');
+      if (!stts) continue;
+
+      let p = stts.payloadStart + 4; // version(1)+flags(3)をスキップ
+      const entryCount = view.getUint32(p); p += 4;
+      let totalSamples = 0, totalDuration = 0;
+      for (let i = 0; i < entryCount; i++){
+        if (p + 8 > stts.end) break;
+        const sampleCount = view.getUint32(p); p += 4;
+        const sampleDelta = view.getUint32(p); p += 4;
+        totalSamples += sampleCount;
+        totalDuration += sampleCount * sampleDelta;
+      }
+      if (totalSamples === 0 || totalDuration === 0) continue;
+      const avgDelta = totalDuration / totalSamples;
+      const detected = timescale / avgDelta;
+      if (isFinite(detected) && detected > 0) return detected;
+    }
+    return null;
+  }
+
+  function applyDetectedFps(rawValue){
+    if (!rawValue || !isFinite(rawValue) || rawValue <= 0){
+      els.fpsAutoNote.textContent = 'フレームレートを自動検出できませんでした。手動で選択してください。';
+      return;
+    }
+    const presets = [240, 120, 60, 50, 30];
+    let matched = null;
+    for (const p of presets){
+      if (Math.abs(rawValue - p) < 0.6){ matched = p; break; }
+    }
+    if (matched){
+      els.fpsSelect.value = String(matched);
+      els.fpsCustom.style.display = 'none';
+      fps = matched;
+      els.fpsAutoNote.textContent = '自動検出: ' + matched + ' fps（動画データ上の値: ' + rawValue.toFixed(2) + ' fps）';
+    } else {
+      els.fpsSelect.value = 'custom';
+      els.fpsCustom.style.display = 'inline-block';
+      els.fpsCustom.value = rawValue.toFixed(2);
+      fps = rawValue;
+      els.fpsAutoNote.textContent = '自動検出: ' + rawValue.toFixed(2) + ' fps（プリセットに一致しないためカスタム値を設定しました）';
+    }
+    updateReadout();
+    updateResult();
+  }
+
+  // ---------- File loading ----------
+  els.fileInput.addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+
+    resetAll();
+    setStatus('動画を読み込み中…');
+
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    objectUrl = URL.createObjectURL(file);
+    els.video.src = objectUrl;
+
+    try {
+      const buf = await file.arrayBuffer();
+
+      els.fpsAutoNote.textContent = '';
+      try {
+        const detected = detectVideoFps(buf);
+        applyDetectedFps(detected);
+      } catch (fpsErr){
+        els.fpsAutoNote.textContent = 'フレームレートを自動検出できませんでした。手動で選択してください。';
+      }
+
+      setStatus('音声を解析中…（少し時間がかかります）');
+      const AC = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AC();
+      let audioBuffer;
+      try {
+        audioBuffer = await ctx.decodeAudioData(buf.slice(0));
+      } catch (decodeErr) {
+        setStatus('音声トラックを読み取れませんでした。波形なしで動画のみ利用できます。', 'err');
+        ctx.close();
+        return;
+      }
+      channelData = audioBuffer.getChannelData(0);
+      sampleRate = audioBuffer.sampleRate;
+      ctx.close();
+      setStatus('準備完了。動画のメタデータ読み込みを待っています…', 'ok');
+    } catch (err) {
+      setStatus('ファイルの読み込みに失敗しました: ' + err.message, 'err');
+    }
+  });
+
+  els.video.addEventListener('loadedmetadata', () => {
+    duration = els.video.duration || 0;
+    windowSec = duration;
+    viewStart = 0;
+    els.zoomRange.value = 1;
+    enableControls(true);
+    setStatus('準備完了。フレーム送りと波形タップで号令・離台位置を確認してください。', 'ok');
+    drawWave();
+    updateReadout();
+  });
+
+  els.video.addEventListener('error', () => {
+    setStatus('動画の読み込みに失敗しました。ファイル形式を確認してください。', 'err');
+  });
+
+  function enableControls(on){
+    [els.btnBack, els.btnPlay, els.btnFwd, els.btnMarkSignal, els.btnMarkReact, els.ovBack, els.ovFwd, els.ovMarkFlight].forEach(b => b.disabled = !on);
+  }
+
+  function resetAll(){
+    marks = { signal: null, react: null };
+    channelData = null;
+    duration = 0;
+    windowSec = 0;
+    viewStart = 0;
+    enableControls(false);
+    updateMarkCards();
+    updateResult();
+  }
+
+  // ---------- Frame stepping ----------
+  function step(dir){
+    if (!isFinite(duration) || duration <= 0) return;
+    els.video.pause();
+    els.btnPlay.textContent = '再生';
+    const dt = 1 / fps;
+    let t = els.video.currentTime + dir * dt;
+    t = Math.max(0, Math.min(duration, t));
+    els.video.currentTime = t;
+  }
+
+  // ---------- 長押しで連続フレーム送り(約5フレーム/秒) ----------
+  const HOLD_REPEAT_DELAY = 1000;  // 長押し開始からリピートが始まるまでの待ち時間(ms)
+  const HOLD_REPEAT_INTERVAL = 200; // リピート間隔(ms) → 1000ms/200ms = 5フレーム/秒
+
+  function attachHoldStep(button, dir){
+    let repeatTimeout = null;
+    let repeatInterval = null;
+    let didStepOnPress = false;
+
+    function clearTimers(){
+      if (repeatTimeout){ clearTimeout(repeatTimeout); repeatTimeout = null; }
+      if (repeatInterval){ clearInterval(repeatInterval); repeatInterval = null; }
+    }
+
+    function onPointerDown(e){
+      if (button.disabled) return;
+      e.preventDefault();
+      clearTimers();
+      didStepOnPress = true;
+      step(dir); // 押した瞬間に1フレーム送る
+      repeatTimeout = setTimeout(() => {
+        repeatInterval = setInterval(() => step(dir), HOLD_REPEAT_INTERVAL);
+      }, HOLD_REPEAT_DELAY);
+    }
+
+    function onPointerUp(){
+      clearTimers();
+      didStepOnPress = false;
+    }
+
+    button.addEventListener('pointerdown', onPointerDown);
+    button.addEventListener('pointerup', onPointerUp);
+    button.addEventListener('pointercancel', onPointerUp);
+    button.addEventListener('pointerleave', onPointerUp);
+    // click は pointerdown 側で既に処理済みなので、二重送りを防ぐために無効化
+    button.addEventListener('click', (e) => { e.preventDefault(); });
+  }
+
+  attachHoldStep(els.btnBack, -1);
+  attachHoldStep(els.btnFwd, 1);
+  attachHoldStep(els.ovBack, -1);
+  attachHoldStep(els.ovFwd, 1);
+
+  // ---------- Overlay position (動画に重ねる半透明ボタンの配置) ----------
+  function applyOverlayPosition(){
+    const v = els.ovPosV.value; // top | middle | bottom
+    const h = els.ovPosH.value; // left | center | right
+    const s = els.overlayControls.style;
+    const margin = '10px';
+    s.top = s.left = s.right = s.bottom = s.transform = '';
+
+    let translateY = '0', translateX = '0';
+    if (v === 'top') { s.top = margin; }
+    else if (v === 'bottom') { s.bottom = margin; }
+    else { s.top = '50%'; translateY = '-50%'; }
+
+    if (h === 'left') { s.left = margin; }
+    else if (h === 'right') { s.right = margin; }
+    else { s.left = '50%'; translateX = '-50%'; }
+
+    if (translateX !== '0' || translateY !== '0'){
+      s.transform = 'translate(' + translateX + ', ' + translateY + ')';
+    }
+  }
+  els.ovPosV.addEventListener('change', applyOverlayPosition);
+  els.ovPosH.addEventListener('change', applyOverlayPosition);
+  applyOverlayPosition();
+
+  els.btnPlay.addEventListener('click', () => {
+    if (els.video.paused){
+      els.video.play();
+      els.btnPlay.textContent = '一時停止';
+    } else {
+      els.video.pause();
+      els.btnPlay.textContent = '再生';
+    }
+  });
+  els.video.addEventListener('pause', () => { els.btnPlay.textContent = '再生'; });
+  els.video.addEventListener('play', () => { els.btnPlay.textContent = '一時停止'; });
+
+  // 動画本体のタップで再生/一時停止をトグル
+  // (オーバーレイのフレーム送り・離台マークボタンは video の上に重なる別要素なので、
+  //  それらをタップした場合はここには伝播しない)
+  els.video.addEventListener('click', () => {
+    if (!isFinite(duration) || duration <= 0) return;
+    if (els.video.paused){ els.video.play(); } else { els.video.pause(); }
+  });
+
+  // ---------- Readout + follow loop ----------
+  function updateReadout(){
+    const t = els.video.currentTime || 0;
+    els.timeDisplay.textContent = fmtTime(t);
+    els.frameDisplay.textContent = 'F: ' + frameOf(t);
+  }
+
+  function rafLoop(){
+    updateReadout();
+    if (duration > 0){
+      followView(); // ズーム位置は常に現在の再生位置を中心に追従する
+      drawWave();
+    }
+    requestAnimationFrame(rafLoop);
+  }
+  requestAnimationFrame(rafLoop);
+
+  function followView(){
+    const t = els.video.currentTime || 0;
+    if (windowSec >= duration){
+      viewStart = 0;
+      return;
+    }
+    let vs = t - windowSec / 2;
+    vs = Math.max(0, Math.min(duration - windowSec, vs));
+    viewStart = vs;
+  }
+
+  // ---------- Zoom ----------
+  els.zoomRange.addEventListener('input', () => {
+    if (!duration) return;
+    const zoom = parseFloat(els.zoomRange.value);
+    const minWindow = Math.max(0.05, duration / 400);
+    windowSec = Math.max(minWindow, duration / zoom);
+    followView();
+    drawWave();
+  });
+
+  // ---------- Waveform drawing ----------
+  function resizeCanvasIfNeeded(){
+    const rect = els.waveCanvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    const w = Math.max(1, Math.round(rect.width * dpr));
+    const h = Math.max(1, Math.round(rect.height * dpr));
+    if (els.waveCanvas.width !== w || els.waveCanvas.height !== h){
+      els.waveCanvas.width = w;
+      els.waveCanvas.height = h;
+    }
+    return { w, h, dpr };
+  }
+
+  function drawWave(){
+    const { w, h } = resizeCanvasIfNeeded();
+    const ctx = els.waveCanvas.getContext('2d');
+    ctx.clearRect(0, 0, w, h);
+
+    // background
+    ctx.fillStyle = '#0C1114';
+    ctx.fillRect(0, 0, w, h);
+
+    // center line
+    ctx.strokeStyle = '#1B2227';
+    ctx.beginPath();
+    ctx.moveTo(0, h/2);
+    ctx.lineTo(w, h/2);
+    ctx.stroke();
+
+    if (channelData && duration > 0 && windowSec > 0){
+      const vs = viewStart;
+      const ve = Math.min(duration, viewStart + windowSec);
+      const s0 = Math.floor(vs * sampleRate);
+      const s1 = Math.min(channelData.length, Math.ceil(ve * sampleRate));
+      const totalSamples = Math.max(1, s1 - s0);
+      const samplesPerPx = Math.max(1, Math.floor(totalSamples / w));
+
+      ctx.strokeStyle = '#37D6C4';
+      ctx.lineWidth = Math.max(1, Math.round(w/640));
+      ctx.beginPath();
+      for (let x = 0; x < w; x++){
+        const start = s0 + Math.floor((totalSamples * x) / w);
+        const end = Math.min(s1, start + samplesPerPx);
+        let min = 1.0, max = -1.0;
+        for (let i = start; i < end; i++){
+          const v = channelData[i];
+          if (v < min) min = v;
+          if (v > max) max = v;
+        }
+        if (end <= start){ min = 0; max = 0; }
+        const y1 = h/2 - (max * h/2 * 0.9);
+        const y2 = h/2 - (min * h/2 * 0.9);
+        ctx.moveTo(x + 0.5, y1);
+        ctx.lineTo(x + 0.5, y2);
+      }
+      ctx.stroke();
+    } else if (duration > 0) {
+      ctx.fillStyle = '#7C8A90';
+      ctx.font = (14 * (window.devicePixelRatio||1)) + 'px system-ui, sans-serif';
+      ctx.fillText('音声波形なし', 12, h/2 + 5);
+    }
+
+    // marks
+    drawMarkLine(ctx, w, h, marks.signal, '#FF5D5D');
+    drawMarkLine(ctx, w, h, marks.react, '#6FE3FF');
+
+    // playhead
+    if (duration > 0 && windowSec > 0){
+      const t = els.video.currentTime || 0;
+      if (t >= viewStart && t <= viewStart + windowSec){
+        const x = ((t - viewStart) / windowSec) * w;
+        ctx.strokeStyle = '#FFB020';
+        ctx.lineWidth = Math.max(1, Math.round(w/500));
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+      }
+    }
+  }
+
+  function drawMarkLine(ctx, w, h, t, color){
+    if (t === null || t === undefined) return;
+    if (t < viewStart || t > viewStart + windowSec) return;
+    const x = ((t - viewStart) / windowSec) * w;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(1, Math.round(w/700));
+    ctx.setLineDash([Math.round(w/120), Math.round(w/120)]);
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, h);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // ---------- Waveform interaction (タップした位置に号令マークを設置) ----------
+  function xToTime(clientX){
+    const rect = els.waveCanvas.getBoundingClientRect();
+    const frac = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    return viewStart + frac * windowSec;
+  }
+
+  // ---------- しきい値スナップ(波形の立ち上がりを検出) ----------
+  // タップ位置の前後 SNAP_SEARCH_SEC 秒以内で最も大きい音を探し、
+  // その「立ち上がり」(振幅がピークの一定割合を下回る直前)の時刻を返す。見つからなければ null。
+  const SNAP_SEARCH_SEC = 0.35;
+  const SNAP_ONSET_RATIO = 0.15; // ピーク振幅に対する何%まで下がったら「立ち上がり前」とみなすか
+  const SNAP_MIN_PEAK = 0.02;    // これより小さい音しかない場合はスナップしない(無音区間)
+
+  function findOnsetNear(centerSec){
+    if (!channelData || !duration) return null;
+    const centerSample = Math.round(centerSec * sampleRate);
+    const radius = Math.round(SNAP_SEARCH_SEC * sampleRate);
+    const lo = Math.max(0, centerSample - radius);
+    const hi = Math.min(channelData.length - 1, centerSample + radius);
+    if (hi <= lo) return null;
+
+    let peakIdx = lo, peakAbs = 0;
+    for (let i = lo; i <= hi; i++){
+      const a = Math.abs(channelData[i]);
+      if (a > peakAbs){ peakAbs = a; peakIdx = i; }
+    }
+    if (peakAbs < SNAP_MIN_PEAK) return null;
+
+    const threshold = peakAbs * SNAP_ONSET_RATIO;
+    let i = peakIdx;
+    while (i > lo && Math.abs(channelData[i]) > threshold){
+      i--;
+    }
+    const onsetIdx = Math.min(peakIdx, i + 1);
+    return onsetIdx / sampleRate;
+  }
+
+  els.waveWrap.addEventListener('pointerdown', (e) => {
+    if (!duration) return;
+    waveDownX = e.clientX;
+  });
+
+  els.waveWrap.addEventListener('pointerup', (e) => {
+    if (!duration || waveDownX === null) return;
+    const rect = els.waveCanvas.getBoundingClientRect();
+    const movedFrac = Math.abs((e.clientX - waveDownX) / rect.width);
+    waveDownX = null;
+    if (movedFrac < 0.02){
+      const tapped = Math.max(0, Math.min(duration, xToTime(e.clientX)));
+      let t = tapped;
+      if (els.signalSnap.checked){
+        const onset = findOnsetNear(tapped);
+        if (onset !== null) t = onset;
+      }
+      els.video.currentTime = t; // ロック中でも再生位置の移動は行う
+      if (!els.signalLock.checked){
+        marks.signal = t;
+        updateMarkCards();
+        updateResult();
+      }
+      drawWave();
+    }
+  });
+  els.waveWrap.addEventListener('pointercancel', () => { waveDownX = null; });
+
+  window.addEventListener('resize', drawWave);
+
+  // ---------- Marks ----------
+  els.btnMarkSignal.addEventListener('click', () => {
+    marks.signal = els.video.currentTime;
+    updateMarkCards();
+    updateResult();
+    drawWave();
+  });
+  els.btnMarkReact.addEventListener('click', markReact);
+  els.ovMarkFlight.addEventListener('click', markReact);
+  function markReact(){
+    marks.react = els.video.currentTime;
+    updateMarkCards();
+    updateResult();
+    drawWave();
+  }
+  els.btnClearMarks.addEventListener('click', () => {
+    marks = { signal: null, react: null };
+    updateMarkCards();
+    updateResult();
+    drawWave();
+  });
+
+  function updateMarkCards(){
+    if (marks.signal === null){
+      els.signalVal.textContent = '未設定';
+      els.signalVal.classList.remove('set');
+    } else {
+      els.signalVal.textContent = fmtTime(marks.signal) + '  F:' + frameOf(marks.signal);
+      els.signalVal.classList.add('set');
+    }
+    if (marks.react === null){
+      els.reactVal.textContent = '未設定';
+      els.reactVal.classList.remove('set');
+    } else {
+      els.reactVal.textContent = fmtTime(marks.react) + '  F:' + frameOf(marks.react);
+      els.reactVal.classList.add('set');
+    }
+  }
+
+  // ---------- 号令音の音速補正 ----------
+  const SPEED_OF_SOUND = 343; // m/s (気温20℃相当)
+
+  function getSoundDelaySec(){
+    const d = parseFloat(els.callDistance.value);
+    if (!isFinite(d) || d === 0) return 0;
+    return d / SPEED_OF_SOUND;
+  }
+
+  els.callDistance.addEventListener('input', updateResult);
+
+  function adjustDistance(delta){
+    let v = parseFloat(els.callDistance.value);
+    if (!isFinite(v)) v = 0;
+    v = Math.round(v) + delta;
+    els.callDistance.value = v;
+    updateResult();
+  }
+  els.distMinus.addEventListener('click', () => adjustDistance(-1));
+  els.distPlus.addEventListener('click', () => adjustDistance(1));
+
+  function updateResult(){
+    if (marks.signal === null || marks.react === null){
+      els.resultValue.textContent = '— . — — —';
+      els.resultValue.classList.add('dim');
+      els.resultDetail.textContent = '号令と離台の両方をマークしてください';
+      els.resultDetail.classList.remove('mono');
+      return;
+    }
+    const rawDt = marks.react - marks.signal;
+    const delay = getSoundDelaySec();
+    const dt = rawDt - delay;
+    els.resultValue.classList.remove('dim');
+
+    let delayNote = '';
+    if (delay !== 0){
+      const sign = delay > 0 ? '-' : '+';
+      delayNote = '　(音声補正: ' + sign + Math.abs(delay*1000).toFixed(1) + 'ms　/　' + els.callDistance.value + 'm)';
+    }
+
+    if (dt < 0){
+      els.resultValue.textContent = '– ' + Math.abs(dt).toFixed(3) + ' s';
+      els.resultDetail.innerHTML = '<span class="bad">離台が号令より前になっています（音声補正を含む）。マークまたは距離設定を確認してください。</span>';
+      return;
+    }
+    const frames = Math.round(dt * fps);
+    els.resultValue.textContent = dt.toFixed(3) + ' s';
+    els.resultDetail.textContent = (dt*1000).toFixed(1) + ' ms　/　' + frames + ' frames @ ' + fps + 'fps' + delayNote;
+  }
+
+  // initial paint
+  drawWave();
+
+})();
+</script>
+</body>
+</html>
