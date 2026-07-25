@@ -235,12 +235,7 @@
         <input type="checkbox" id="signalLock" style="width:16px;height:16px;">
         号令マークをロック
       </label>
-      <label style="display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px;">
-        <input type="checkbox" id="signalSnap" checked style="width:16px;height:16px;">
-        しきい値スナップ
-      </label>
     </div>
-    <p id="snapNote" class="waveHint" style="margin-top:4px;">タップ位置の近くで最も大きい音を探し、その立ち上がり（振幅がピークの15%を下回る直前）に自動で合わせます。オフにすると、タップした位置そのままがマークされます。</p>
   </div>
 
   <div class="panel">
@@ -306,7 +301,6 @@
     waveCanvas: document.getElementById('waveCanvas'),
     zoomRange: document.getElementById('zoomRange'),
     signalLock: document.getElementById('signalLock'),
-    signalSnap: document.getElementById('signalSnap'),
     btnMarkSignal: document.getElementById('btnMarkSignal'),
     btnMarkReact: document.getElementById('btnMarkReact'),
     signalVal: document.getElementById('signalVal'),
@@ -798,37 +792,6 @@
     return viewStart + frac * windowSec;
   }
 
-  // ---------- しきい値スナップ(波形の立ち上がりを検出) ----------
-  // タップ位置の前後 SNAP_SEARCH_SEC 秒以内で最も大きい音を探し、
-  // その「立ち上がり」(振幅がピークの一定割合を下回る直前)の時刻を返す。見つからなければ null。
-  const SNAP_SEARCH_SEC = 0.35;
-  const SNAP_ONSET_RATIO = 0.15; // ピーク振幅に対する何%まで下がったら「立ち上がり前」とみなすか
-  const SNAP_MIN_PEAK = 0.02;    // これより小さい音しかない場合はスナップしない(無音区間)
-
-  function findOnsetNear(centerSec){
-    if (!channelData || !duration) return null;
-    const centerSample = Math.round(centerSec * sampleRate);
-    const radius = Math.round(SNAP_SEARCH_SEC * sampleRate);
-    const lo = Math.max(0, centerSample - radius);
-    const hi = Math.min(channelData.length - 1, centerSample + radius);
-    if (hi <= lo) return null;
-
-    let peakIdx = lo, peakAbs = 0;
-    for (let i = lo; i <= hi; i++){
-      const a = Math.abs(channelData[i]);
-      if (a > peakAbs){ peakAbs = a; peakIdx = i; }
-    }
-    if (peakAbs < SNAP_MIN_PEAK) return null;
-
-    const threshold = peakAbs * SNAP_ONSET_RATIO;
-    let i = peakIdx;
-    while (i > lo && Math.abs(channelData[i]) > threshold){
-      i--;
-    }
-    const onsetIdx = Math.min(peakIdx, i + 1);
-    return onsetIdx / sampleRate;
-  }
-
   els.waveWrap.addEventListener('pointerdown', (e) => {
     if (!duration) return;
     waveDownX = e.clientX;
@@ -840,12 +803,7 @@
     const movedFrac = Math.abs((e.clientX - waveDownX) / rect.width);
     waveDownX = null;
     if (movedFrac < 0.02){
-      const tapped = Math.max(0, Math.min(duration, xToTime(e.clientX)));
-      let t = tapped;
-      if (els.signalSnap.checked){
-        const onset = findOnsetNear(tapped);
-        if (onset !== null) t = onset;
-      }
+      const t = Math.max(0, Math.min(duration, xToTime(e.clientX)));
       els.video.currentTime = t; // ロック中でも再生位置の移動は行う
       if (!els.signalLock.checked){
         marks.signal = t;
