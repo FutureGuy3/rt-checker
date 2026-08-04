@@ -228,7 +228,7 @@
         <input id="zoomRange" type="range" min="1" max="300" value="1" step="1">
       </div>
       <div class="row" style="margin-top:8px;">
-        <button id="btnSignalCheck" class="wide" disabled>🔊 号令マーク位置を音声チェック</button>
+        <button id="btnSignalCheck" class="wide" disabled>🔊 マーク位置の音声チェック</button>
       </div>
       <p id="signalCheckNote" class="waveHint" style="margin-top:4px;">号令マークの位置から動画1フレーム分の音声を再生し、実際に音が鳴り始めているかを耳で確認できます。</p>
       <div class="row" style="margin-top:8px;">
@@ -248,7 +248,7 @@
     </div>
 
     <div class="panel">
-      <p class="panel-title">3. プレビュー（離台マーク）</p>
+      <p class="panel-title">3. プレビュー</p>
       <div class="marksLine">
         <span class="signal"><span class="lbl">号令:</span> <span id="signalVal" class="val mono">未設定</span></span>
         <span class="react"><span class="lbl">離台:</span> <span id="reactVal" class="val mono">未設定</span></span>
@@ -286,8 +286,8 @@
         </select>
       </div>
       <div class="row" style="margin-top:8px;">
+        <button id="btnMarkSignal" class="wide markBtn" disabled>号令マーク</button>
         <button id="btnMarkReact" class="wide markBtn" disabled>離台マーク</button>
-        <button id="btnClearReact" class="wide">離台マーククリア</button>
       </div>
       <p class="waveHint" style="margin-top:8px;">動画のタップで再生/一時停止（フレーム送り・離台マークのボタン部分を除く）。</p>
       <div class="readout">
@@ -374,8 +374,8 @@
     waveCanvas: document.getElementById('waveCanvas'),
     zoomRange: document.getElementById('zoomRange'),
     signalLock: document.getElementById('signalLock'),
+    btnMarkSignal: document.getElementById('btnMarkSignal'),
     btnMarkReact: document.getElementById('btnMarkReact'),
-    btnClearReact: document.getElementById('btnClearReact'),
     signalVal: document.getElementById('signalVal'),
     reactVal: document.getElementById('reactVal'),
     btnSignalCheck: document.getElementById('btnSignalCheck'),
@@ -392,6 +392,7 @@
     copyNote: document.getElementById('copyNote'),
     btnShareImage: document.getElementById('btnShareImage'),
     shareNote: document.getElementById('shareNote'),
+    splashIconImg: document.querySelector('#splashScreen .splashIcon'),
     btnNextFile: document.getElementById('btnNextFile'),
   };
 
@@ -586,7 +587,7 @@
   });
 
   function enableControls(on){
-    [els.btnBack, els.btnPlay, els.btnPlayFromWave, els.btnFwd, els.btnMarkReact, els.ovBack, els.ovFwd, els.ovMarkFlight].forEach(b => b.disabled = !on);
+    [els.btnBack, els.btnPlay, els.btnPlayFromWave, els.btnFwd, els.btnMarkSignal, els.btnMarkReact, els.ovBack, els.ovFwd, els.ovMarkFlight].forEach(b => b.disabled = !on);
   }
 
   function resetAll(){
@@ -775,6 +776,29 @@
         ctx.textAlign = 'left';
         ctx.fillText(overlayText, 12, barHeight / 2);
       }
+
+      // ---- 右下にウォーターマーク(アイコン + ブランド名)を焼き込む ----
+      const wmIcon = els.splashIconImg;
+      const wmSize = Math.max(24, Math.round(vh * 0.045));
+      const wmPad = Math.round(wmSize * 0.35);
+      const wmText = 'RT-CHECKER';
+      const wmFontSize = Math.max(11, Math.round(wmSize * 0.42));
+      ctx.font = 'bold ' + wmFontSize + 'px system-ui, -apple-system, sans-serif';
+      const wmTextWidth = ctx.measureText(wmText).width;
+      const wmBoxW = wmSize + 8 + wmTextWidth + wmPad * 2;
+      const wmBoxH = wmSize + wmPad * 2;
+      const wmX = vw - wmBoxW - 12;
+      const wmY = vh - wmBoxH - 12;
+
+      ctx.fillStyle = 'rgba(10,13,16,0.55)';
+      ctx.fillRect(wmX, wmY, wmBoxW, wmBoxH);
+      if (wmIcon && wmIcon.complete && wmIcon.naturalWidth > 0){
+        ctx.drawImage(wmIcon, wmX + wmPad, wmY + wmPad, wmSize, wmSize);
+      }
+      ctx.fillStyle = '#FFFFFF';
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      ctx.fillText(wmText, wmX + wmPad + wmSize + 8, wmY + wmBoxH / 2);
 
       canvas.toBlob(async (blob) => {
         if (!blob){
@@ -1038,6 +1062,13 @@
   window.addEventListener('resize', drawWave);
 
   // ---------- Marks ----------
+  els.btnMarkSignal.addEventListener('click', () => {
+    if (els.signalLock.checked) return; // ロック中は変更しない(波形タップと同じ挙動)
+    marks.signal = els.video.currentTime;
+    updateMarkCards();
+    updateResult();
+    drawWave();
+  });
   els.btnMarkReact.addEventListener('click', markReact);
   els.ovMarkFlight.addEventListener('click', markReact);
   function markReact(){
@@ -1046,12 +1077,6 @@
     updateResult();
     drawWave();
   }
-  els.btnClearReact.addEventListener('click', () => {
-    marks.react = null;
-    updateMarkCards();
-    updateResult();
-    drawWave();
-  });
 
   // ---------- 音声チェック(号令マーク位置から1フレーム分の音声を再生) ----------
   let playbackCtx = null;
