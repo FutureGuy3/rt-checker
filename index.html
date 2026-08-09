@@ -332,6 +332,56 @@
       </div>
       <p id="shareNote" class="waveHint" style="margin-top:4px;text-align:center;"></p>
 
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line);text-align:left;">
+        <p class="panel-title" style="margin-bottom:8px;">区間速度（2台計測）</p>
+
+        <div class="row" style="gap:8px;align-items:flex-end;">
+          <span style="width:18px;font-size:12px;color:var(--text-dim);flex:0 0 auto;padding-bottom:8px;">A</span>
+          <div class="resultField" style="flex:1;">
+            <label for="distanceA">距離(m)</label>
+            <input id="distanceA" type="number" inputmode="decimal" step="0.1" placeholder="例:4">
+          </div>
+          <div class="resultField" style="flex:1;">
+            <label for="timeA">タイム(秒)・自機(自動)</label>
+            <input id="timeA" type="text" readonly placeholder="—" style="opacity:0.75;">
+          </div>
+        </div>
+
+        <div class="row" style="gap:8px;align-items:flex-end;margin-top:8px;">
+          <span style="width:18px;font-size:12px;color:var(--text-dim);flex:0 0 auto;padding-bottom:8px;">B</span>
+          <div class="resultField" style="flex:1;">
+            <label for="distanceB">距離(m)</label>
+            <input id="distanceB" type="number" inputmode="decimal" step="0.1" placeholder="例:5">
+          </div>
+          <div class="resultField" style="flex:1;">
+            <label for="timeB">タイム(秒)・他機(手動)</label>
+            <input id="timeB" type="number" inputmode="decimal" step="0.001" placeholder="例:4.150">
+          </div>
+        </div>
+
+        <div style="margin-top:12px;font-size:13px;">
+          <div class="row" style="justify-content:space-between;">
+            <span style="color:var(--text-dim);">短い距離</span>
+            <span id="shortResult" class="mono">—</span>
+          </div>
+          <div class="row" style="justify-content:space-between;margin-top:4px;">
+            <span style="color:var(--text-dim);">長い距離</span>
+            <span id="longResult" class="mono">—</span>
+          </div>
+        </div>
+
+        <div style="text-align:center;margin-top:10px;">
+          <div class="label" style="margin:0;">平均泳速</div>
+          <div id="speedValue" class="value dim mono" style="font-size:32px;">— m/s</div>
+          <div id="speedDetail" class="detail mono">号令・離台(通過)のマークを確定し、自機・他機の距離と他機のタイムを入力してください</div>
+        </div>
+
+        <div class="row" style="margin-top:10px;justify-content:center;">
+          <button id="btnCopySpeed" class="wide" disabled>区間速度をコピー</button>
+        </div>
+        <p id="speedCopyNote" class="waveHint" style="margin-top:4px;text-align:center;"></p>
+      </div>
+
       <div class="row" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line);justify-content:center;">
         <button id="btnNextFile" class="wide">次のファイルを読み込む</button>
       </div>
@@ -393,6 +443,16 @@
     btnShareImage: document.getElementById('btnShareImage'),
     shareNote: document.getElementById('shareNote'),
     splashIconImg: document.querySelector('#splashScreen .splashIcon'),
+    distanceA: document.getElementById('distanceA'),
+    timeA: document.getElementById('timeA'),
+    distanceB: document.getElementById('distanceB'),
+    timeB: document.getElementById('timeB'),
+    shortResult: document.getElementById('shortResult'),
+    longResult: document.getElementById('longResult'),
+    speedValue: document.getElementById('speedValue'),
+    speedDetail: document.getElementById('speedDetail'),
+    btnCopySpeed: document.getElementById('btnCopySpeed'),
+    speedCopyNote: document.getElementById('speedCopyNote'),
     btnNextFile: document.getElementById('btnNextFile'),
   };
 
@@ -402,6 +462,7 @@
   let duration = 0;
   let fps = 120;
   let lastRT = null; // 直近の有効なリアクションタイム(秒)。コピー機能で使用
+  let lastSpeedText = null; // 直近の有効な区間速度テキスト。コピー機能で使用
 
   let marks = { signal: null, react: null }; // seconds
   let viewStart = 0;      // seconds, left edge of visible waveform window
@@ -848,6 +909,8 @@
     els.fpsAutoNote.textContent = '';
     els.copyNote.textContent = '';
     els.shareNote.textContent = '';
+    els.timeB.value = ''; // 他機のタイムは毎回別の値になるためリセット(距離は保持)
+    els.speedCopyNote.textContent = '';
     resetAll();
     setStatus('動画ファイルを選択してください。');
     showScreen(1);
@@ -1158,6 +1221,7 @@
       els.resultDetail.classList.remove('mono');
       lastRT = null;
       els.btnCopyResult.disabled = true;
+      updateSpeed();
       return;
     }
     const rawDt = marks.react - marks.signal;
@@ -1176,6 +1240,7 @@
       els.resultDetail.innerHTML = '<span class="bad">離台が号令より前になっています（音声補正を含む）。マークまたは距離設定を確認してください。</span>';
       lastRT = null;
       els.btnCopyResult.disabled = true;
+      updateSpeed();
       return;
     }
     const frames = Math.round(dt * fps);
@@ -1183,7 +1248,97 @@
     els.resultDetail.textContent = (dt*1000).toFixed(1) + ' ms　/　' + frames + ' frames @ ' + fps + 'fps' + delayNote;
     lastRT = dt;
     els.btnCopyResult.disabled = false;
+    updateSpeed();
   }
+
+  // ---------- 区間速度(2台計測) ----------
+  function updateSpeed(){
+    els.timeA.value = (lastRT !== null) ? lastRT.toFixed(3) : '';
+
+    function idle(msg){
+      els.shortResult.textContent = '—';
+      els.longResult.textContent = '—';
+      els.speedValue.textContent = '— m/s';
+      els.speedValue.classList.add('dim');
+      els.speedDetail.textContent = msg;
+      els.speedDetail.classList.remove('mono');
+      els.btnCopySpeed.disabled = true;
+      lastSpeedText = null;
+    }
+
+    if (lastRT === null){
+      idle('号令・離台(通過)のマークを確定し、自機・他機の距離と他機のタイムを入力してください');
+      return;
+    }
+    const distA = parseFloat(els.distanceA.value);
+    const distB = parseFloat(els.distanceB.value);
+    const timeB = parseFloat(els.timeB.value);
+    if (!isFinite(distA) || !isFinite(distB) || !isFinite(timeB)){
+      idle('自機・他機の距離と、他機のタイムを入力してください');
+      return;
+    }
+    if (distA === distB){
+      idle('自機と他機の距離が同じです。異なる距離を入力してください。');
+      return;
+    }
+
+    const timeA = lastRT;
+    let shortDist, shortTime, longDist, longTime;
+    if (distA < distB){
+      shortDist = distA; shortTime = timeA;
+      longDist = distB; longTime = timeB;
+    } else {
+      shortDist = distB; shortTime = timeB;
+      longDist = distA; longTime = timeA;
+    }
+
+    els.shortResult.textContent = shortDist + 'm : ' + shortTime.toFixed(3) + 's';
+    els.longResult.textContent = longDist + 'm : ' + longTime.toFixed(3) + 's';
+
+    const dDist = longDist - shortDist;
+    const dTime = longTime - shortTime;
+
+    if (dTime <= 0){
+      els.speedValue.textContent = '— m/s';
+      els.speedValue.classList.add('dim');
+      els.speedDetail.innerHTML = '<span class="bad">長い距離のタイムが短い距離のタイムより前になっています。入力を確認してください。</span>';
+      els.btnCopySpeed.disabled = true;
+      lastSpeedText = null;
+      return;
+    }
+
+    const speed = dDist / dTime;
+    els.speedValue.classList.remove('dim');
+    els.speedValue.textContent = speed.toFixed(2) + ' m/s';
+    els.speedDetail.classList.add('mono');
+    els.speedDetail.textContent = dDist.toFixed(1) + 'm ÷ ' + dTime.toFixed(3) + 's';
+    els.btnCopySpeed.disabled = false;
+    const dateStr = els.measureDate.value ? els.measureDate.value.replace(/-/g, '/') : '';
+    const memoStr = els.measureMemo.value.trim();
+    lastSpeedText = [
+      dateStr,
+      memoStr,
+      shortDist + 'm ' + shortTime.toFixed(3),
+      longDist + 'm ' + longTime.toFixed(3),
+      speed.toFixed(2) + 'm/s'
+    ].filter(p => p !== '').join(', ');
+  }
+
+  els.distanceA.addEventListener('input', updateSpeed);
+  els.distanceB.addEventListener('input', updateSpeed);
+  els.timeB.addEventListener('input', updateSpeed);
+  els.measureDate.addEventListener('input', updateSpeed);
+  els.measureMemo.addEventListener('input', updateSpeed);
+
+  els.btnCopySpeed.addEventListener('click', async () => {
+    if (!lastSpeedText) return;
+    try {
+      await navigator.clipboard.writeText(lastSpeedText);
+      els.speedCopyNote.textContent = 'コピーしました: ' + lastSpeedText;
+    } catch (err){
+      els.speedCopyNote.textContent = 'コピーに失敗しました。手動で選択してコピーしてください: ' + lastSpeedText;
+    }
+  });
 
   // initial paint
   drawWave();
