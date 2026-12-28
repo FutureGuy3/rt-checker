@@ -215,6 +215,29 @@
   <div id="screen2" style="display:none;">
 
     <div class="panel">
+      <p class="panel-title">動画の速度</p>
+      <div class="row">
+        <label for="slowSelect" style="white-space:nowrap;">スロー倍率</label>
+        <select id="slowSelect">
+          <option value="1" selected>通常速度（換算なし）</option>
+          <option value="2">1/2 スロー</option>
+          <option value="4">1/4 スロー</option>
+          <option value="5">1/5 スロー</option>
+          <option value="8">1/8 スロー</option>
+          <option value="10">1/10 スロー</option>
+          <option value="16">1/16 スロー</option>
+          <option value="32">1/32 スロー</option>
+          <option value="custom">その他（数値入力）</option>
+        </select>
+        <span id="slowCustomWrap" style="display:none;font-size:13px;color:var(--text-dim);white-space:nowrap;">
+          1/<input id="slowCustom" type="number" inputmode="decimal" min="1" step="any" aria-label="スロー倍率" style="width:72px;text-align:center;">
+        </span>
+      </div>
+      <p id="slowNote" class="waveHint" style="margin-top:6px;"></p>
+      <p class="waveHint" style="margin-top:4px;">再生するとスローに見える動画は、倍率を選ぶとRTを実時間に換算します（例: 240fps撮影→30fps保存なら1/8）。一部分だけスローの動画は、号令と離台の両方がスロー区間内にある場合のみ正しく換算できます。</p>
+    </div>
+
+    <div class="panel">
       <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap;">
         <p class="panel-title" style="margin:0;">2. 音声波形（号令を確認）</p>
         <button id="btnPlayFromWave" disabled style="padding:7px 14px;font-size:13px;white-space:nowrap;">▶ 音声を再生</button>
@@ -405,6 +428,10 @@
     screen2: document.getElementById('screen2'),
     fileInput: document.getElementById('fileInput'),
     fpsAutoNote: document.getElementById('fpsAutoNote'),
+    slowSelect: document.getElementById('slowSelect'),
+    slowCustomWrap: document.getElementById('slowCustomWrap'),
+    slowCustom: document.getElementById('slowCustom'),
+    slowNote: document.getElementById('slowNote'),
     status: document.getElementById('status'),
     video: document.getElementById('video'),
     videoStage: document.getElementById('videoStage'),
@@ -460,7 +487,9 @@
   let channelData = null;   // Float32Array, mono
   let sampleRate = 44100;
   let duration = 0;
-  let fps = 120;
+  let fps = 120;            // 動画ファイル上(再生時間基準)のフレームレート
+  let slowFactor = 1;       // スロー倍率。実時間 = 動画上の時間 / slowFactor
+  let slowSource = 'default'; // 'default' | 'auto' | 'manual'
   let lastRT = null; // 直近の有効なリアクションタイム(秒)。コピー機能で使用
   let lastSpeedText = null; // 直近の有効な区間速度テキスト。コピー機能で使用
 
@@ -575,14 +604,120 @@
     return null;
   }
 
+  // ---------- 撮影時フレームレートの検出(meta の com.android.capture.fps) ----------
+  // 一部のAndroid端末が記録する。ファイル上のfpsより大きければスロー動画と判断できる。
+  function detectCaptureFps(arrayBuffer){
+    const view = new DataView(arrayBuffer);
+    const typeAt = (o) => String.fromCharCode(
+      view.getUint8(o), view.getUint8(o+1), view.getUint8(o+2), view.getUint8(o+3));
+    const moov = findBox(readBoxes(view, 0, arrayBuffer.byteLength), 'moov');
+    if (!moov) return null;
+    // 端末は moov 直下、編集ソフト(ffmpeg等)は moov > udta 内に meta を置く
+    const moovChildren = readBoxes(view, moov.payloadStart, moov.end);
+    const udta = findBox(moovChildren, 'udta');
+    const metas = moovChildren
+      .concat(udta ? readBoxes(view, udta.payloadStart, udta.end) : [])
+      .filter(b => b.type === 'meta');
+
+    for (const meta of metas){
+      if (meta.end - meta.payloadStart < 12) continue;
+      // MOV形式のmetaにはversion/flags(4byte)が無く、MP4形式にはある
+      const start = meta.payloadStart + (typeAt(meta.payloadStart + 4) === 'hdlr' ? 0 : 4);
+      const children = readBoxes(view, start, meta.end);
+      const keys = findBox(children, 'keys');
+      const ilst = findBox(children, 'ilst');
+      if (!keys || !ilst) continue;
+
+      let keyIndex = 0;
+      let p = keys.payloadStart + 8; // version/flags + entry_count をスキップ
+      for (let i = 1; p + 8 <= keys.end; i++){
+        const size = view.getUint32(p);
+        if (size < 8 || p + size > keys.end) break;
+        const name = new TextDecoder().decode(new Uint8Array(arrayBuffer, p + 8, size - 8));
+        if (name === 'com.android.capture.fps'){ keyIndex = i; break; }
+        p += size;
+      }
+      if (!keyIndex) continue;
+
+      // ilstの各項目は、boxのtype欄がkeysの番号(1始まり)になっている
+      const item = readBoxes(view, ilst.payloadStart, ilst.end)
+        .find(b => view.getUint32(b.start + 4) === keyIndex);
+      const data = item && findBox(readBoxes(view, item.payloadStart, item.end), 'data');
+      if (!data || data.end - data.payloadStart < 9) continue;
+      const valueType = view.getUint32(data.payloadStart);
+      const v = data.payloadStart + 8;
+      const len = data.end - v;
+      let value = NaN;
+      if (valueType === 23 && len >= 4) value = view.getFloat32(v);
+      else if (valueType === 24 && len >= 8) value = view.getFloat64(v);
+      else if (valueType === 1) value = parseFloat(new TextDecoder().decode(new Uint8Array(arrayBuffer, v, len)));
+      if (isFinite(value) && value > 0) return value;
+    }
+    return null;
+  }
+
+  // ---------- スロー倍率 ----------
+  function fmtNum(v){
+    return String(Math.round(v * 100) / 100);
+  }
+
+  function setSlowFactor(value, source){
+    slowFactor = value;
+    slowSource = source;
+    updateSlowNote();
+    updateResult();
+  }
+
+  function showSlowFactor(value){
+    const known = Array.from(els.slowSelect.options).some(o => o.value === String(value));
+    els.slowSelect.value = known ? String(value) : 'custom';
+    els.slowCustom.value = known ? '' : fmtNum(value);
+    els.slowCustomWrap.style.display = known ? 'none' : '';
+  }
+
+  function updateSlowNote(){
+    const rate = '動画 ' + fmtNum(fps) + 'fps';
+    if (slowFactor === 1){
+      els.slowNote.textContent = rate + '・換算なし';
+      return;
+    }
+    els.slowNote.textContent = (slowSource === 'auto' ? '自動検出: ' : '')
+      + rate + ' × ' + fmtNum(slowFactor) + ' = 撮影 ' + fmtNum(fps * slowFactor) + 'fps 相当';
+  }
+
+  function applyDetectedSlow(captureFps, fileFps){
+    if (slowSource === 'manual') return; // 解析完了前にユーザーが選んだ値を優先
+    if (!captureFps || !fileFps) return;
+    let ratio = captureFps / fileFps;
+    if (ratio < 1.2) return; // 通常速度(可変フレームレートによる誤差を含む)
+    const rounded = Math.round(ratio);
+    if (Math.abs(ratio - rounded) / rounded < 0.03) ratio = rounded; // 29.97fps等の端数を吸収
+    showSlowFactor(ratio);
+    setSlowFactor(ratio, 'auto');
+  }
+
+  function readCustomSlow(){
+    const v = parseFloat(els.slowCustom.value);
+    setSlowFactor(isFinite(v) && v >= 1 ? v : 1, 'manual');
+  }
+  els.slowSelect.addEventListener('change', () => {
+    const custom = els.slowSelect.value === 'custom';
+    els.slowCustomWrap.style.display = custom ? '' : 'none';
+    if (custom) readCustomSlow();
+    else setSlowFactor(parseFloat(els.slowSelect.value), 'manual');
+  });
+  els.slowCustom.addEventListener('input', readCustomSlow);
+
   function applyDetectedFps(rawValue){
     if (!rawValue || !isFinite(rawValue) || rawValue <= 0){
       fps = 120; // フォールバック値(手動選択UIが無いため)
       els.fpsAutoNote.textContent = 'フレームレートを自動検出できませんでした。120fpsとして扱います（フレーム番号表示・フレーム送り幅にのみ影響し、RTの秒数自体には影響しません）。';
+      updateSlowNote();
       return;
     }
     fps = rawValue;
     els.fpsAutoNote.textContent = '自動検出: ' + rawValue.toFixed(2) + ' fps';
+    updateSlowNote();
     updateReadout();
     updateResult();
   }
@@ -601,11 +736,13 @@
 
     try {
       const buf = await file.arrayBuffer();
+      if (els.fileInput.files[0] !== file) return; // 読み込み中に別ファイルへ切り替えられた
 
       els.fpsAutoNote.textContent = '';
       try {
         const detected = detectVideoFps(buf);
         applyDetectedFps(detected);
+        applyDetectedSlow(detectCaptureFps(buf), detected);
       } catch (fpsErr){
         els.fpsAutoNote.textContent = 'フレームレートを自動検出できませんでした。手動で選択してください。';
       }
@@ -657,6 +794,8 @@
     duration = 0;
     windowSec = 0;
     viewStart = 0;
+    showSlowFactor(1); // 倍率は動画ごとに異なるため毎回リセット
+    setSlowFactor(1, 'default');
     enableControls(false);
     updateMarkCards();
     updateResult();
@@ -1224,7 +1363,8 @@
       updateSpeed();
       return;
     }
-    const rawDt = marks.react - marks.signal;
+    const mediaDt = marks.react - marks.signal; // 動画上の経過時間
+    const rawDt = mediaDt / slowFactor;         // 実時間(音声補正は実時間なので換算後に適用)
     const delay = getSoundDelaySec();
     const dt = rawDt - delay;
     els.resultValue.classList.remove('dim');
@@ -1243,9 +1383,12 @@
       updateSpeed();
       return;
     }
-    const frames = Math.round(dt * fps);
+    const captureFps = fps * slowFactor;
+    const frames = Math.round(dt * captureFps);
+    const slowNote = slowFactor === 1 ? '' :
+      '　(スロー換算: 動画上 ' + mediaDt.toFixed(3) + 's ÷ ' + fmtNum(slowFactor) + ')';
     els.resultValue.textContent = dt.toFixed(3) + ' s';
-    els.resultDetail.textContent = (dt*1000).toFixed(1) + ' ms　/　' + frames + ' frames @ ' + fps + 'fps' + delayNote;
+    els.resultDetail.textContent = (dt*1000).toFixed(1) + ' ms　/　' + frames + ' frames @ ' + fmtNum(captureFps) + 'fps' + slowNote + delayNote;
     lastRT = dt;
     els.btnCopyResult.disabled = false;
     updateSpeed();
